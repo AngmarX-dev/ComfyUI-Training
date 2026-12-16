@@ -1,8 +1,9 @@
 """Central registry for optional training backend adapters."""
 from .dry_run import DryRunBackend
+from .llm_lora import LLMSFTLoRABackend
 
 
-_BACKEND_TYPES = (DryRunBackend,)
+_BACKEND_TYPES = (DryRunBackend, LLMSFTLoRABackend)
 
 
 def backend_choices():
