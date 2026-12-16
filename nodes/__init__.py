@@ -1,5 +1,6 @@
 from .dataset_nodes import CTScanDataset, CTValidateDataset, CTLoadTextDataset, CTLoadTrainingManifest
 from .training_nodes import CTTrainingConfig, CTEnvironmentInfo, CTSaveTrainingManifest
+from .job_nodes import CTStartTrainingJob, CTTrainingJobStatus, CTCancelTrainingJob
 
 NODE_CLASS_MAPPINGS = {
     "CTScanDataset": CTScanDataset,
@@ -9,6 +10,9 @@ NODE_CLASS_MAPPINGS = {
     "CTTrainingConfig": CTTrainingConfig,
     "CTEnvironmentInfo": CTEnvironmentInfo,
     "CTSaveTrainingManifest": CTSaveTrainingManifest,
+    "CTStartTrainingJob": CTStartTrainingJob,
+    "CTTrainingJobStatus": CTTrainingJobStatus,
+    "CTCancelTrainingJob": CTCancelTrainingJob,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "CTScanDataset": "CT Scan Dataset",
@@ -18,4 +22,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "CTTrainingConfig": "CT Training Config",
     "CTEnvironmentInfo": "CT Environment Info",
     "CTSaveTrainingManifest": "CT Save Training Manifest",
+    "CTStartTrainingJob": "CT Start Training Job",
+    "CTTrainingJobStatus": "CT Training Job Status",
+    "CTCancelTrainingJob": "CT Cancel Training Job",
 }
