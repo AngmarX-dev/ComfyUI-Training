@@ -15,38 +15,41 @@ A modular, general-purpose training toolkit for ComfyUI. It is not tied to any s
 - **CT Environment Info** — inspects Python, PyTorch, CUDA and GPU availability.
 - **CT Save Training Manifest** — saves a reproducible JSON manifest.
 
-### Job lifecycle
-- **CT Start Training Job** — creates a job folder and launches an isolated worker process.
+### Backend and job lifecycle
+- **CT List Training Backends** — lists registered adapters and their availability.
+- **CT Start Training Job** — validates a config and launches an isolated worker process.
 - **CT Training Job Status** — reads persistent state, progress, message and log location.
 - **CT Cancel Training Job** — requests cooperative cancellation.
 
-The only currently enabled backend is **dry_run**. It tests the job lifecycle and cancellation path; it explicitly does not train a model or create model weights. Other backend identifiers are rejected until their adapters are implemented.
+## Backend architecture
 
-## Architecture and roadmap
+Backends implement the TrainingBackend contract in the backend base module and register through the central registry. Each adapter declares supported task types, checks optional dependencies, validates its configuration and runs through a worker context that provides progress reporting and cooperative cancellation.
 
-The job runner is backend-independent. Planned adapters:
+The only enabled adapter currently is **dry_run**. It verifies the adapter lifecycle, progress reporting and cancellation path; it explicitly does not train a model or create model weights. Real model-training adapters are the next development stage.
+
+Planned adapters:
 - LLM fine-tuning: Transformers, PEFT and TRL.
 - Diffusion fine-tuning: Diffusers and LoRA.
-- Audio model training where supported.
+- Image-model training and audio training where supported.
 - Evaluation, checkpoint management, export and artifact-size validation.
 
-Backend adapters will be separate modules with explicit dependency and hardware requirements. The core will not automatically install packages or download model weights.
+The core does not automatically install packages or download model weights. Optional dependencies must be checked by the adapter that needs them.
 
 ## Install
 
-Copy this repository into `ComfyUI/custom_nodes/ComfyUI-Training` and restart ComfyUI. The current nodes use Python's standard library except for the optional PyTorch environment check.
+Copy this repository into ComfyUI/custom_nodes/ComfyUI-Training and restart ComfyUI. The core currently uses Python's standard library; PyTorch is only imported by the optional environment-inspection node.
 
 ## Job output
 
-By default, jobs are written under `output/training/jobs/<job_id>/`:
-- `job.json` — immutable job input manifest.
-- `status.json` — current state and progress.
-- `worker.log` — worker stdout/stderr.
-- `cancel.request` — cooperative cancellation marker, when requested.
+By default, jobs are written under output/training/jobs/<job_id>/:
+- job.json — immutable job input manifest.
+- status.json — current state and progress.
+- worker.log — worker stdout/stderr.
+- cancel.request — cooperative cancellation marker, when requested.
 
-States include `queued`, `running`, `cancelling`, `succeeded`, `failed`, `cancelled`, and `worker_lost`.
+States include queued, running, cancelling, succeeded, failed, cancelled, and worker_lost.
 
-## Safety and reliability principles
+## Reliability principles
 
 - No arbitrary shell command input.
 - No automatic dependency installation or model downloads.
