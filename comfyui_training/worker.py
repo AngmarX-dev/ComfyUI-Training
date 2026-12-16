@@ -5,6 +5,12 @@ import sys
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
+
+# Support direct execution as well as subprocess launches from ComfyUI.
+_PACKAGE_ROOT = Path(__file__).resolve().parent.parent
+if str(_PACKAGE_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PACKAGE_ROOT))
+
 from comfyui_training.backends.registry import get_backend
 
 def now():
