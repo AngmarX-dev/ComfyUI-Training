@@ -139,8 +139,11 @@ class LLMSFTLoRABackend:
             dtype = torch.float32
             precision_name = "fp32 (CPU)"
         elif requested_precision == "bf16" or (
-            requested_precision == "auto" and torch.cuda.is_bf16_supported()
+            requested_precision == "auto"
+            and getattr(torch.cuda, "is_bf16_supported", lambda: False)()
         ):
+            if not getattr(torch.cuda, "is_bf16_supported", lambda: False)():
+                raise RuntimeError("BF16 was requested, but this CUDA device/PyTorch build does not report BF16 support.")
             dtype = torch.bfloat16
             precision_name = "bf16"
         elif requested_precision in {"auto", "fp16"}:
@@ -206,7 +209,7 @@ class LLMSFTLoRABackend:
         records = [
             {"input_ids": ids, "attention_mask": mask}
             for ids, mask in zip(encoded["input_ids"], encoded["attention_mask"])
-            if ids
+            if len(ids) > 1
         ]
         if not records:
             raise ValueError("Tokenization produced no training examples.")
@@ -261,11 +264,13 @@ class LLMSFTLoRABackend:
                 loss = outputs.loss
                 if not torch.isfinite(loss):
                     raise RuntimeError("Training loss became NaN or infinite.")
-                (loss / accumulation).backward()
+                window_start = (batch_index // accumulation) * accumulation
+                window_size = min(accumulation, len(loader) - window_start)
+                (loss / window_size).backward()
                 running_loss += float(loss.detach().item())
                 global_step += 1
                 is_update_step = (
-                    global_step % accumulation == 0
+                    (batch_index + 1) % accumulation == 0
                     or batch_index + 1 == len(loader)
                 )
                 if is_update_step:
